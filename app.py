@@ -573,6 +573,15 @@ def topbar_title(module_label):
         "Predictive Maintenance": "Production Monitoring",
         "Defect Detection": "AI Quality Inspection",
         "Demand Forecasting": "Demand Forecasting",
+        "Digital Twin": "Digital Twin",
+        "Energy Management": "Energy Management",
+        "Inventory Management": "Inventory Management",
+        "Safety Monitoring": "Safety Monitoring",
+        "Reports & Analytics": "Reports & Analytics",
+        "Alerts Center": "Alerts Center",
+        "User Management": "User Management",
+        "System Settings": "System Settings",
+        "AI Copilot": "AI Copilot",
     }.get(module_label, module_label)
 
 
@@ -714,6 +723,30 @@ def init_chat_state():
         ]
 
 
+def page_banner(title, subtitle):
+    st.markdown(
+        f"""
+        <div class="hero-band">
+            <strong>{title}</strong><br>
+            {subtitle}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+def render_info_grid(items):
+    cols = st.columns(len(items))
+    for col, item in zip(cols, items):
+        with col:
+            metric_card(item["label"], item["value"], item.get("subtext", ""), accent=item.get("accent", "#4f8df5"))
+
+
+def render_simple_table(title, data):
+    st.markdown(f"#### {title}")
+    st.dataframe(pd.DataFrame(data), use_container_width=True, hide_index=True)
+
+
 # -----------------------------
 # Load data
 # -----------------------------
@@ -786,6 +819,14 @@ module_labels = [
     "Production Monitoring",
     "AI Quality Inspection",
     "Demand Forecasting",
+    "Digital Twin",
+    "Energy Management",
+    "Inventory Management",
+    "Safety Monitoring",
+    "Reports & Analytics",
+    "Alerts Center",
+    "User Management",
+    "System Settings",
     "AI Copilot",
 ]
 module_map = {
@@ -793,6 +834,14 @@ module_map = {
     "Production Monitoring": "Predictive Maintenance",
     "AI Quality Inspection": "Defect Detection",
     "Demand Forecasting": "Demand Forecasting",
+    "Digital Twin": "Digital Twin",
+    "Energy Management": "Energy Management",
+    "Inventory Management": "Inventory Management",
+    "Safety Monitoring": "Safety Monitoring",
+    "Reports & Analytics": "Reports & Analytics",
+    "Alerts Center": "Alerts Center",
+    "User Management": "User Management",
+    "System Settings": "System Settings",
     "AI Copilot": "AI Copilot",
 }
 module_label = st.sidebar.radio("Select Module", module_labels, label_visibility="collapsed")
@@ -1387,6 +1436,213 @@ elif module == "AI Copilot":
             st.session_state.copilot_used_openai = used_openai
             st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
+
+# -----------------------------
+# Digital Twin
+# -----------------------------
+elif module == "Digital Twin":
+    page_banner(
+        "Digital Twin",
+        "Virtual plant view, live asset sync, and simulation readiness across production lines."
+    )
+    render_info_grid([
+        {"label": "Twin Fidelity", "value": "96.8%", "subtext": "Model sync confidence", "accent": "#4f8df5"},
+        {"label": "Active Assets", "value": f"{len(pm_df):,}", "subtext": "Connected machines", "accent": "#67e480"},
+        {"label": "Anomalies", "value": "4", "subtext": "Requires review", "accent": "#f7c948"},
+        {"label": "Plant Coverage", "value": "100%", "subtext": "All lines mapped", "accent": "#a78bfa"},
+    ])
+    left, right = st.columns([1.05, 0.95], gap="large")
+    with left:
+        st.markdown("#### Twin Status Map")
+        twin_df = pd.DataFrame({
+            "Zone": ["Line A", "Line B", "Line C", "Warehouse", "Utilities"],
+            "Status": ["Live", "Live", "Watch", "Live", "Live"],
+            "Model Drift": ["1.1%", "1.6%", "3.8%", "0.9%", "1.3%"],
+        })
+        st.dataframe(twin_df, use_container_width=True, hide_index=True)
+    with right:
+        st.markdown("#### Twin Insights")
+        st.markdown(
+            """
+- Simulation engine can mirror machine risk before production impact.
+- Asset behavior is aligned to maintenance and quality data.
+- This panel is ideal for what-if analysis and scenario planning.
+""")
+        if PLOTLY_AVAILABLE:
+            fig = px.bar(pd.DataFrame({"Area": ["Machines", "Lines", "Warehouses", "Utilities"], "Coverage": [98, 95, 92, 90]}),
+                         x="Area", y="Coverage", text="Coverage")
+            fig.update_layout(height=320, template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+            st.plotly_chart(fig, use_container_width=True)
+
+# -----------------------------
+# Energy Management
+# -----------------------------
+elif module == "Energy Management":
+    page_banner(
+        "Energy Management",
+        "Track energy cost, usage patterns, and efficiency opportunities across the plant."
+    )
+    render_info_grid([
+        {"label": "Current Power", "value": "1.42 MW", "subtext": "Live demand", "accent": "#67e480"},
+        {"label": "Energy Today", "value": "34.2 MWh", "subtext": "Plant consumption", "accent": "#4f8df5"},
+        {"label": "Peak Today", "value": "1.78 MW", "subtext": "Maximum draw", "accent": "#f7c948"},
+        {"label": "Energy Cost", "value": "SGD 8,240", "subtext": "Estimated daily", "accent": "#f87171"},
+    ])
+    left, right = st.columns([1.1, 0.9], gap="large")
+    with left:
+        st.markdown("#### Energy Trend")
+        if PLOTLY_AVAILABLE:
+            energy_df = pd.DataFrame({
+                "time": pd.date_range("2025-01-01 06:00", periods=10, freq="45min"),
+                "usage": [0.52, 0.64, 0.71, 0.93, 1.02, 1.11, 1.15, 1.08, 0.97, 0.89],
+            })
+            fig = px.line(energy_df, x="time", y="usage")
+            fig.update_layout(height=320, template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+            st.plotly_chart(fig, use_container_width=True)
+    with right:
+        render_simple_table("Energy Actions", [
+            {"Action": "Shift peak loads", "Impact": "High"},
+            {"Action": "Optimize idle time", "Impact": "Medium"},
+            {"Action": "Tune compressed air", "Impact": "Medium"},
+            {"Action": "Review HVAC schedule", "Impact": "High"},
+        ])
+
+# -----------------------------
+# Inventory Management
+# -----------------------------
+elif module == "Inventory Management":
+    page_banner(
+        "Inventory Management",
+        "Monitor stock health, reorder signals, and forecast alignment."
+    )
+    render_info_grid([
+        {"label": "Stock Coverage", "value": "18 days", "subtext": "Average coverage", "accent": "#4f8df5"},
+        {"label": "On-hand SKUs", "value": "248", "subtext": "Tracked items", "accent": "#67e480"},
+        {"label": "Reorder Alerts", "value": "12", "subtext": "Need replenishment", "accent": "#f7c948"},
+        {"label": "Service Level", "value": "98.4%", "subtext": "Fill rate proxy", "accent": "#a78bfa"},
+    ])
+    st.markdown("#### Inventory Snapshot")
+    inv_df = pd.DataFrame({
+        "SKU": ["P-100", "P-200", "P-300", "P-400"],
+        "On Hand": [1240, 860, 430, 1080],
+        "Reorder Point": [900, 750, 500, 800],
+        "Status": ["Healthy", "Watch", "Low", "Healthy"],
+    })
+    st.dataframe(inv_df, use_container_width=True, hide_index=True)
+
+# -----------------------------
+# Safety Monitoring
+# -----------------------------
+elif module == "Safety Monitoring":
+    page_banner(
+        "Safety Monitoring",
+        "Track incidents, compliance, and high-risk conditions before they become events."
+    )
+    render_info_grid([
+        {"label": "Safety Score", "value": "97.2%", "subtext": "Overall compliance", "accent": "#67e480"},
+        {"label": "Incidents", "value": "1", "subtext": "Last 30 days", "accent": "#f87171"},
+        {"label": "PPE Compliance", "value": "99.1%", "subtext": "Observed checks", "accent": "#4f8df5"},
+        {"label": "High Risk Zones", "value": "2", "subtext": "Review required", "accent": "#f7c948"},
+    ])
+    render_simple_table("Recent Safety Events", [
+        {"Time": "09:42 AM", "Event": "Forklift route blocked", "Severity": "Medium"},
+        {"Time": "11:10 AM", "Event": "PPE reminder issued", "Severity": "Low"},
+        {"Time": "01:05 PM", "Event": "High temperature zone alert", "Severity": "Medium"},
+    ])
+
+# -----------------------------
+# Reports & Analytics
+# -----------------------------
+elif module == "Reports & Analytics":
+    page_banner(
+        "Reports & Analytics",
+        "Executive reporting view for trends, KPIs, and business performance."
+    )
+    render_info_grid([
+        {"label": "Reports Generated", "value": "28", "subtext": "This month", "accent": "#4f8df5"},
+        {"label": "Dashboard KPIs", "value": "24", "subtext": "Tracked metrics", "accent": "#67e480"},
+        {"label": "Open Insights", "value": "7", "subtext": "Actionable items", "accent": "#f7c948"},
+        {"label": "Refresh Cadence", "value": "5 min", "subtext": "Auto update", "accent": "#a78bfa"},
+    ])
+    if PLOTLY_AVAILABLE:
+        report_df = pd.DataFrame({
+            "Area": ["Reliability", "Quality", "Planning", "Energy"],
+            "Score": [round(100 - overall_pm_risk, 1), round(quality_yield, 1), round(forecast_accuracy, 1), 92.4],
+        })
+        fig = px.bar(report_df, x="Area", y="Score", text="Score")
+        fig.update_layout(height=360, template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(fig, use_container_width=True)
+    render_simple_table("Executive Summary Table", [
+        {"Module": "Maintenance", "Status": pm_status, "Owner": "Reliability"},
+        {"Module": "Quality", "Status": defect_status, "Owner": "Quality"},
+        {"Module": "Planning", "Status": forecast_status, "Owner": "Supply Chain"},
+    ])
+
+# -----------------------------
+# Alerts Center
+# -----------------------------
+elif module == "Alerts Center":
+    page_banner(
+        "Alerts Center",
+        "Central view for operational alerts, notifications, and escalations."
+    )
+    render_info_grid([
+        {"label": "Critical", "value": "2", "subtext": "Immediate action", "accent": "#f87171"},
+        {"label": "Warnings", "value": "6", "subtext": "Monitor closely", "accent": "#f7c948"},
+        {"label": "Info", "value": "9", "subtext": "Routine updates", "accent": "#4f8df5"},
+        {"label": "Ack Rate", "value": "94%", "subtext": "Reviewed alerts", "accent": "#67e480"},
+    ])
+    alerts_df = pd.DataFrame([
+        {"Time": "10:32 AM", "Alert": "Motor-04 vibration exceeds threshold", "Severity": "High"},
+        {"Time": "10:28 AM", "Alert": "Quality issue detected in Line 2", "Severity": "Medium"},
+        {"Time": "10:21 AM", "Alert": "Energy consumption anomaly detected", "Severity": "Medium"},
+        {"Time": "10:15 AM", "Alert": "Preventive maintenance due", "Severity": "Low"},
+    ])
+    st.dataframe(alerts_df, use_container_width=True, hide_index=True)
+
+# -----------------------------
+# User Management
+# -----------------------------
+elif module == "User Management":
+    page_banner(
+        "User Management",
+        "Manage access, roles, and visibility across the platform."
+    )
+    render_info_grid([
+        {"label": "Active Users", "value": "24", "subtext": "Current accounts", "accent": "#4f8df5"},
+        {"label": "Admins", "value": "3", "subtext": "Full access", "accent": "#f7c948"},
+        {"label": "Operators", "value": "15", "subtext": "Daily users", "accent": "#67e480"},
+        {"label": "Guests", "value": "6", "subtext": "Read-only", "accent": "#a78bfa"},
+    ])
+    user_df = pd.DataFrame([
+        {"User": "Admin", "Role": "Administrator", "Status": "Active"},
+        {"User": "Plant Manager", "Role": "Manager", "Status": "Active"},
+        {"User": "QA Lead", "Role": "Quality", "Status": "Active"},
+        {"User": "Viewer", "Role": "Read-only", "Status": "Invited"},
+    ])
+    st.dataframe(user_df, use_container_width=True, hide_index=True)
+
+# -----------------------------
+# System Settings
+# -----------------------------
+elif module == "System Settings":
+    page_banner(
+        "System Settings",
+        "Tune platform preferences, alert thresholds, and refresh behavior."
+    )
+    render_info_grid([
+        {"label": "Auto Refresh", "value": "On", "subtext": "5 minute cycle", "accent": "#67e480"},
+        {"label": "Alert Threshold", "value": "Medium", "subtext": "Default severity", "accent": "#f7c948"},
+        {"label": "Theme", "value": "Dark", "subtext": "Control room style", "accent": "#4f8df5"},
+        {"label": "Data Sync", "value": "Enabled", "subtext": "Live updates", "accent": "#a78bfa"},
+    ])
+    settings_df = pd.DataFrame([
+        {"Setting": "Refresh interval", "Value": "5 min"},
+        {"Setting": "Default module", "Value": "Real-time Overview"},
+        {"Setting": "Notifications", "Value": "Enabled"},
+        {"Setting": "API access", "Value": "OpenAI optional"},
+    ])
+    st.dataframe(settings_df, use_container_width=True, hide_index=True)
 
 # -----------------------------
 # Footer
