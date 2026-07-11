@@ -1,0 +1,9 @@
+machine_id,plant,line
+M001,Plant MY,L1
+M002,Plant SG,L2
+M003,Plant TH,L1
+M004,Plant MY,L3
+M005,Plant TH,L2
+M006,Plant SG,L1
+M007,Plant MY,L2
+M008,Plant TH,L3
