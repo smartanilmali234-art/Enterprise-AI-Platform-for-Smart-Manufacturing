@@ -1,48 +1,77 @@
-import streamlit as st
-import pandas as pd
-import joblib
-import matplotlib.pyplot as plt
+"""Predictive Maintenance — standalone Streamlit view.
 
-st.title("Predictive Maintenance Dashboard")
+A focused, single-module view of the predictive-maintenance model. The full
+live Control Tower lives in the repository root ``app.py``; this file is kept
+so the module can be explored on its own.
+
+Run:
+    streamlit run 01-Predictive-Maintenance/app.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from models.features import load_model_artifact, predict_reading, risk_level
+from sensors.iot_simulator import FactorySimulator
+
+st.set_page_config(page_title="Predictive Maintenance", page_icon="🔧", layout="wide")
+st.title("🔧 Predictive Maintenance — Failure Prediction")
 
 # Load model
-model = joblib.load("model.pkl")
+try:
+    model = load_model_artifact(ROOT / "models" / "model.joblib")
+    st.success("Model loaded — live inference active")
+except FileNotFoundError:
+    st.error("Model not found. Run `python 01-Predictive-Maintenance/train_model.py` first.")
+    st.stop()
 
-# Load data
-df = pd.read_csv("sample_predictive_maintenance_data.csv")
+# Generate a live fleet sample
+n = st.sidebar.slider("Machines", 4, 20, 12)
+inject = st.sidebar.multiselect("Inject faults into", [f"M-{i:03d}" for i in range(1, n + 1)])
+sim = FactorySimulator(n_machines=n, seed=42, fault_machine_ids=list(inject))
 
-st.subheader("Sample Data")
-st.dataframe(df.head())
+if st.button("▶️ Run live prediction", type="primary"):
+    readings = [r.to_dict() for r in sim.sample()]
+    rows = []
+    for r in readings:
+        p, _ = predict_reading(model, r)
+        rows.append({
+            "machine_id": r["machine_id"],
+            "machine_type": r["machine_type"],
+            "production_line": r["production_line"],
+            "health_state": r["health_state"],
+            "temperature_c": r["temperature_c"],
+            "vibration_mm_s": r["vibration_mm_s"],
+            "pressure_psi": r["pressure_psi"],
+            "failure_probability": round(p, 4),
+            "risk_level": risk_level(p),
+        })
+    df = pd.DataFrame(rows)
+    st.dataframe(df, use_container_width=True, hide_index=True)
 
-# Prediction
-if st.button("Run Prediction"):
-    df["failure_probability"] = model.predict_proba(df.drop("failure", axis=1))[:, 1]
-
-    st.subheader("Prediction Results")
-    st.dataframe(df)
-
-    # 📊 Chart 1 — Failure Probability Distribution
     st.subheader("Failure Probability Distribution")
-    fig1, ax1 = plt.subplots()
-    ax1.hist(df["failure_probability"], bins=20)
-    st.pyplot(fig1)
+    st.bar_chart(df.set_index("machine_id")["failure_probability"])
 
-    # 📊 Chart 2 — Risk Classification
-    st.subheader("Risk Levels")
+    st.subheader("Risk Level Counts")
+    st.bar_chart(df["risk_level"].value_counts())
 
-    def classify_risk(x):
-        if x > 0.7:
-            return "High"
-        elif x > 0.4:
-            return "Medium"
-        else:
-            return "Low"
-
-    df["risk_level"] = df["failure_probability"].apply(classify_risk)
-
-    risk_counts = df["risk_level"].value_counts()
-
-    fig2, ax2 = plt.subplots()
-    ax2.bar(risk_counts.index, risk_counts.values)
-    st.pyplot(fig2)
-    
+# Show stored model metrics
+meta_path = ROOT / "models" / "metadata.json"
+if meta_path.exists():
+    st.divider()
+    st.subheader("Model Metrics")
+    meta = json.load(open(meta_path))
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("ROC-AUC", meta.get("auc"))
+    c2.metric("Precision", meta.get("precision"))
+    c3.metric("Recall", meta.get("recall"))
+    c4.metric("F1", meta.get("f1"))
