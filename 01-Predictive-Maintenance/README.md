@@ -1,137 +1,37 @@
-# Predictive Maintenance for Smart Factory
+# Predictive Maintenance Demo
 
-## Executive Summary
-This project demonstrates how manufacturing organizations can leverage machine learning to transition from reactive maintenance to predictive maintenance, reducing unplanned downtime and optimizing maintenance planning.
+This folder contains a synthetic-data portfolio demo for a binary machine-failure classification workflow. It is not validated for real equipment, maintenance decisions, or safety use.
 
-By analyzing machine sensor data, the solution predicts equipment failure risk within the next 7 days, enabling proactive intervention and improved operational efficiency.
+## Data and target
 
----
+`sample_predictive_maintenance_data.csv` is synthetic. The supplied `failure` label has no documented time horizon, so the model does not currently predict failure within seven days. `sample_machine_data.csv` supports the broader dashboard demo and is also sample data.
 
-## Business Problem
-Unplanned equipment downtime is one of the most significant cost drivers in manufacturing operations. Traditional maintenance approaches are:
-- Reactive (fix after failure)
-- Time-based (scheduled regardless of condition)
+## Train and evaluate
 
-These approaches lead to:
-- Production losses
-- Increased maintenance costs
-- Inefficient resource allocation
+From the repository root:
 
----
+```bash
+python 01-Predictive-Maintenance/train_model.py
+```
 
-## Solution Overview
-This project builds a predictive maintenance model that converts machine sensor signals into a **risk-based prioritization system** for maintenance teams.
+The script checks the required columns, creates a stratified 75/25 holdout split, trains a reproducible Random Forest, and reports accuracy, precision, recall, F1, ROC AUC, average precision, and a confusion matrix. It writes `model.joblib` and `metrics.json` in this directory. To use another CSV or output path, pass `--data`, `--model-out`, or `--metrics-out`.
 
-### Key Capabilities:
-- Predict failure probability within a 7-day horizon
-- Rank machines by failure risk
-- Enable condition-based maintenance decisions
+All reported metrics are illustrative holdout metrics on synthetic data. They do not measure expected plant performance.
 
----
+## Run the standalone demo
 
-## Smart Manufacturing Context (Industry 4.0)
-This solution aligns with Industry 4.0 initiatives by integrating:
+Install the repository's listed dependencies, train the model, then run:
 
-- Data-driven decision making
-- Machine-level analytics
-- Predictive AI models
-- Operational optimization
+```bash
+streamlit run 01-Predictive-Maintenance/app.py
+```
 
-It supports the evolution toward:
-👉 **Smart Factory / Autonomous Maintenance Systems**
+The app displays a clear synthetic-data warning and scores the sample rows with the trained model.
 
----
+## Industrial prototype work still needed
 
-## Business Impact (Estimated)
-Implementing predictive maintenance can deliver:
-
-- 🔻 20–40% reduction in unplanned downtime
-- 🔻 10–30% reduction in maintenance costs
-- 🔺 Improved asset utilization
-- 🔺 Better production planning and scheduling
-
----
-
-## Solution Architecture
-
-**Data → Model → Insights → Action**
-
-1. Machine sensor and operational data collected
-2. Data processed and features engineered
-3. Machine learning model predicts failure risk
-4. Output delivered as ranked maintenance priorities
-
----
-
-## Repository Contents
-
-- `sample_machine_data.csv`  
-  Synthetic dataset (1,200 records of machine health signals)
-
-- `src/predictive_maintenance.py`  
-  Model training and evaluation script
-
-- `assets/`  
-  Visualizations and model output charts
-
-- `predictive_maintenance_project_deck.pptx`  
-  Executive-level presentation for stakeholders
-
-- `requirements.txt`  
-  Python dependencies
-
----
-
-## Business Scenario
-A multi-line manufacturing plant aims to shift from reactive maintenance to condition-based maintenance.
-
-The use case focuses on:
-- Rotating equipment
-- Packaging lines
-- High-utilization assets
-
-Where downtime is costly and maintenance windows are constrained.
-
----
-
-## Data Fields (Sample)
-
-- `machine_id`
-- `production_line`
-- `shift`
-- `operating_hours_per_day`
-- Sensor readings (temperature, vibration, etc.)
-
----
-
-## Technology Stack
-
-- Python
-- Pandas / NumPy
-- Scikit-learn
-- Data visualization libraries
-
----
-
-## Future Enhancements
-
-- Integration with IoT platforms (Azure IoT Hub)
-- Real-time streaming analytics
-- Dashboard visualization (Power BI / Tableau)
-- Integration with MES / ERP systems
-
----
-
-## Strategic Value for Organizations
-
-This project demonstrates how AI can be embedded into manufacturing operations to:
-
-- Improve reliability engineering
-- Enable data-driven maintenance strategies
-- Support digital transformation initiatives
-
----
-
-## Author
-Vincent Eng Ping Choon  
-Group Head of IT / Digital Transformation Leader
+- Agree a failure definition and forecast horizon with maintenance engineers.
+- Evaluate with time-separated data from representative assets and plants.
+- Review calibration and alert burden with operators before setting a useful threshold.
+- Add input validation, monitoring, model version tracking, and a human-reviewed work-order workflow.
+- Keep model recommendations advisory; this demo has no control-system integration.
